@@ -63,6 +63,12 @@ device = "1TB NVMe SSD"
 options i915 enable_psr=0 enable_panel_replay=0 enable_dc=0\
 """
 
+"arches-btusb-autosuspend.conf" = """\
+# The BE200 Bluetooth controller (8087:0036) drops audio connections
+# after s2idle resume.  USB autosuspend is a known trigger on Intel BT.
+options btusb enable_autosuspend=0\
+"""
+
 [udev]
 # Lid transitions must not wake the machine.
 #
