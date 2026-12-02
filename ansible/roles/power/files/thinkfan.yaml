@@ -14,8 +14,11 @@
 #
 # Sensor 1 (EC CPU) drives the curve: the firmware smooths it, so it tracks
 # heat-pipe temperature without reacting to short bursts.
-# Sensor 2 (coretemp package) spikes ~20C on bursts; it only forces a step up
-# at 95C+ (runaway guard); its lower limit of 94 never blocks stepping down.
+# Sensor 2 (coretemp package, TjMax 110C) spikes ~20-40C on short Meteor Lake
+# turbo bursts (routinely touching 95-101C for 1-2s while EC CPU is 50-60C).
+# Staggered upper limits (98..108C) let it act as a progressive runaway guard
+# without slamming straight from level 1 to level 7/auto on a 1s turbo spike;
+# its lower limits (94..104C) never block EC-driven step-downs.
 #
 # Above EC 80C, control goes back to the firmware ("level auto").
 # If thinkfan dies, the EC watchdog restores "auto" within 120 s.
@@ -44,21 +47,21 @@ fans:
 # Limits: [EC CPU, coretemp package, EC GPU]
 levels:
   - speed: 1
-    upper_limit: [64, 95, 65]
+    upper_limit: [64, 98, 65]
   - speed: 2
     lower_limit: [60, 94, 60]
-    upper_limit: [68, 95, 70]
+    upper_limit: [68, 100, 70]
   - speed: 3
-    lower_limit: [65, 94, 65]
-    upper_limit: [72, 95, 75]
+    lower_limit: [65, 96, 65]
+    upper_limit: [72, 102, 75]
   - speed: 4
-    lower_limit: [69, 94, 70]
-    upper_limit: [76, 97, 78]
+    lower_limit: [69, 98, 70]
+    upper_limit: [76, 104, 78]
   - speed: 5
-    lower_limit: [73, 94, 74]
-    upper_limit: [79, 99, 81]
+    lower_limit: [73, 100, 74]
+    upper_limit: [79, 106, 81]
   - speed: 7
-    lower_limit: [76, 94, 77]
-    upper_limit: [83, 100, 85]
+    lower_limit: [76, 102, 77]
+    upper_limit: [83, 108, 85]
   - speed: "level auto"
-    lower_limit: [80, 94, 82]
+    lower_limit: [80, 104, 82]
