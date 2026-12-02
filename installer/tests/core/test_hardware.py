@@ -126,6 +126,35 @@ class TestLoadMachine:
         for lim in limits:
             assert len(lim.split(",")) == sensors, lim
 
+        # Every sensor's upper_limit must strictly increase across levels so a
+        # single transient coretemp spike cannot skip multiple levels straight
+        # to level 4/7/auto, and every lower_limit must overlap the previous
+        # level's upper_limit (thinkfan rejects non-overlapping bands).
+        uppers = [
+            [int(x) for x in m.split(",")]
+            for m in re.findall(r"upper_limit: \[([^\]]*)\]", body)
+        ]
+        lowers = [
+            [int(x) for x in m.split(",")]
+            for m in re.findall(r"lower_limit: \[([^\]]*)\]", body)
+        ]
+        assert len(uppers) == len(lowers)
+        for prev, curr in zip(uppers, uppers[1:]):
+            for idx, (prev_val, curr_val) in enumerate(zip(prev, curr)):
+                assert curr_val > prev_val, (
+                    f"sensor {idx}: upper_limit not strictly increasing "
+                    f"({prev_val} -> {curr_val})"
+                )
+        for prev_upper, curr_lower in zip(uppers, lowers):
+            for idx, (upper, lower) in enumerate(zip(prev_upper, curr_lower)):
+                assert lower <= upper, (
+                    f"sensor {idx}: lower_limit {lower} > prev upper_limit {upper}"
+                )
+        # Meteor Lake (TjMax 110C) routinely touches 95-101C briefly on bursts;
+        # keep the coretemp runaway guard staggered from >=98C up to >=106C.
+        assert uppers[0][1] >= 98
+        assert uppers[-1][1] >= 106
+
     def test_thinkpad_p1_tuned_profiles(self, hw_dir: Path) -> None:
         """The power role's tuned profiles stay verifiable and complete.
 

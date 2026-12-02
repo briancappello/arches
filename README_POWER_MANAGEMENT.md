@@ -257,8 +257,11 @@ Level 0 (fans off) is not usable: under ~1.5 cores of background load
 the CPU went from 50C to 76C in two minutes.
 
 The curve follows the EC CPU sensor, which the firmware smooths. The
-package sensor jumps ~20C on short bursts, so it only forces a step up
-at 95C+. Above 80C (EC), control goes back to the firmware.
+package sensor (TjMax 110C) spikes transiently into the high 90s on short
+turbo bursts, so its upper limits are staggered from 98C to 108C as a
+progressive runaway guard rather than jumping straight to level 7/`auto`
+on a 1-second burst. Above 80C (EC) or 108C (package), control goes back
+to the firmware.
 
 The dGPU has its own column, read from the EC (`/proc/acpi/ibm/thermal`
 slot 1). With thinkfan in control the EC no longer reacts to GPU heat,
