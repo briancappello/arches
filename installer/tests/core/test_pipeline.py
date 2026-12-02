@@ -138,6 +138,8 @@ class TestRunInstallPipelineLayoutBased:
             log=log,
             ssh_authorized_keys=[],
             after_pacstrap=None,
+            provider=auto_params.provider,
+            inputs=auto_params.inputs,
         )
 
     def test_passes_parts_to_bootloader(self, auto_params, mock_pipeline):

@@ -86,6 +86,7 @@ class AutoInstallConfig:
     # TPM PIN for an encrypted layout. A PIN in a file on the install
     # medium is for test VMs; on real hardware use the TUI.
     tpm_pin: str = ""
+    provider_id: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> AutoInstallConfig:
@@ -204,6 +205,7 @@ class AutoInstallConfig:
             disks=disks,
             ssh_authorized_keys=ssh_keys,
             tpm_pin=tpm_pin,
+            provider_id=install.get("provider"),
         )
 
     @classmethod
