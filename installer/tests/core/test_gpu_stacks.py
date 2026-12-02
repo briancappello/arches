@@ -293,8 +293,9 @@ class TestResolveAndMergeWithGpu:
             os.environ.pop("ARCHES_GPU", None)
             tmpl = load_template(_REPO_ROOT / "templates" / "llm-inference.toml")
             resolved = resolve_and_merge_modules(tmpl)
-        # llama-cpp (Vulkan) module pulled in by amd-vulkan stack
-        assert "llama.cpp-vulkan-arches" in resolved.install.pacstrap
+        # llama-cpp (Vulkan) module pulled in by amd-vulkan stack (deps-only, no binary pkg)
+        assert "llama-cpp" in resolved.ansible.firstboot_roles
+        assert "vulkan-headers" in resolved.install.pacstrap
         # vulkan-radeon pulled in as an extra package
         assert "vulkan-radeon" in resolved.install.pacstrap
         # cuda NOT pulled in (only amd-vulkan stack active)
@@ -335,8 +336,9 @@ class TestResolveAndMergeWithGpu:
         with patch.dict(os.environ, {"ARCHES_GPU": "amd-vulkan,nvidia-cuda"}):
             tmpl = load_template(_REPO_ROOT / "templates" / "llm-inference.toml")
             resolved = resolve_and_merge_modules(tmpl)
-        # Vulkan llama.cpp wins
-        assert "llama.cpp-vulkan-arches" in resolved.install.pacstrap
+        # Vulkan llama.cpp wins (deps-only, no binary pkg; CUDA llama.cpp excluded)
+        assert "llama-cpp" in resolved.ansible.firstboot_roles
+        assert "vulkan-headers" in resolved.install.pacstrap
         assert "llama.cpp-cuda-arches" not in resolved.install.pacstrap
         # CUDA userspace + ollama-cuda still install
         assert "cuda" in resolved.install.pacstrap
